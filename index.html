@@ -43,7 +43,7 @@ footer{display:flex;align-items:center;justify-content:space-between;margin-top:
   <div class="meta"><div id="clock">--:--:--</div><div id="updated"></div></div>
 </header>
 <main id="main"></main>
-<footer><span>Atualização de dados prevista: diariamente às 09h</span><div class="dots" id="dots"></div><span id="slideLabel"></span></footer>
+<footer><span>Dados atualizados diariamente<b id="wk" style="font-weight:400"></b></span><div class="dots" id="dots"></div><span id="slideLabel"></span></footer>
 <script>document.write('<script src="data.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 const D=window.DADOS;
@@ -104,6 +104,14 @@ document.getElementById('updated').textContent='Dados de '+D.atualizado;
 const slides=[...document.querySelectorAll('.slide')],dots=[...document.querySelectorAll('.dot')];let cur=0;
 function show(n){slides[cur].classList.remove('active');dots[cur].classList.remove('active');cur=(n+slides.length)%slides.length;slides[cur].classList.add('active');dots[cur].classList.add('active');document.getElementById('slideLabel').textContent=(cur+1)+' / '+slides.length}
 show(0);setInterval(()=>show(cur+1),60000);setTimeout(()=>location.reload(),5*60*1000);
+let wl=null;const wk=document.getElementById('wk');
+async function keepAwake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;wk.textContent=''});wk.textContent=' · tela sempre ativa'}}catch(e){wl=null}}
+keepAwake();document.addEventListener('visibilitychange',keepAwake);addEventListener('click',keepAwake);setInterval(keepAwake,30000);
+try{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d'),v=document.createElement('video');let n=0;
+ setInterval(()=>{x.fillStyle=n++%2?'#191919':'#1a1a1a';x.fillRect(0,0,16,16)},200);
+ Object.assign(v,{muted:true,loop:true,playsInline:true,srcObject:c.captureStream(5)});v.setAttribute('muted','');
+ v.style.cssText='position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:.02;pointer-events:none';document.body.appendChild(v);
+ const go=()=>v.play().catch(()=>{});go();addEventListener('click',go);setInterval(go,60000)}catch(e){}
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
 function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('pt-BR')}tick();setInterval(tick,1000);
 </script>
