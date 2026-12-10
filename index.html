@@ -35,6 +35,9 @@ h1{font-size:clamp(22px,2.1vw,40px);margin:0 0 2vh;font-weight:700}
 .tb th:first-child,.tb td:first-child{text-align:left}.tb tr.tt td{font-weight:800;border-top:2px solid var(--gold);border-bottom:0;color:var(--gold)}.tb tr.rd td{color:#FF6B6B}
 footer{display:flex;align-items:center;justify-content:space-between;margin-top:1.5vh;color:var(--muted);font-size:clamp(10px,.8vw,14px)}
 .dots{display:flex;gap:8px}.dot{width:9px;height:9px;border-radius:50%;background:#555}.dot.active{background:var(--gold)}
+.fr{display:flex;align-items:center;gap:1.2vw}
+.nav{color:var(--muted);opacity:.4;text-decoration:none;padding:.2vh .8vw;border:1px solid var(--line);border-radius:999px;transition:opacity .2s,color .2s,border-color .2s}
+.nav:hover,.nav:focus-visible{opacity:1;color:var(--gold);border-color:var(--gold);outline:none}
 </style>
 </head>
 <body>
@@ -43,7 +46,7 @@ footer{display:flex;align-items:center;justify-content:space-between;margin-top:
   <div class="meta"><div id="clock">--:--:--</div><div id="updated"></div></div>
 </header>
 <main id="main"></main>
-<footer><span>Dados atualizados diariamente<b id="wk" style="font-weight:400"></b></span><div class="dots" id="dots"></div><span id="slideLabel"></span></footer>
+<footer><span>Dados atualizados diariamente<b id="wk" style="font-weight:400"></b></span><div class="dots" id="dots"></div><span class="fr"><a class="nav" href="calendario.html" title="Abrir o calendário (tecla C)">Calendário</a><span id="slideLabel"></span></span></footer>
 <script>document.write('<script src="data.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 const D=window.DADOS;
@@ -112,7 +115,7 @@ try{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getCo
  Object.assign(v,{muted:true,loop:true,playsInline:true,srcObject:c.captureStream(5)});v.setAttribute('muted','');
  v.style.cssText='position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:.02;pointer-events:none';document.body.appendChild(v);
  const go=()=>v.play().catch(()=>{});go();addEventListener('click',go);setInterval(go,60000)}catch(e){}
-addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1);if(e.key==='c'||e.key==='C')location.href='calendario.html'});
 function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('pt-BR')}tick();setInterval(tick,1000);
 </script>
 </body>
