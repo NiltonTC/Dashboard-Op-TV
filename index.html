@@ -33,6 +33,11 @@ h1{font-size:clamp(22px,2.1vw,40px);margin:0 0 2vh;font-weight:700}
 .rc{display:grid;grid-template-columns:1fr 41vw;gap:1.6vw;flex:1;min-height:0}.tw{justify-content:flex-start;gap:3.5vh}
 .tb{width:100%;border-collapse:collapse;font-size:clamp(11px,.95vw,18px)}.tb th{color:var(--gold);text-align:right;font-weight:700;padding:1vh .35vw;border-bottom:2px solid var(--gold)}.tb td{padding:1.4vh .35vw;text-align:right;border-bottom:1px solid var(--line)}
 .tb th:first-child,.tb td:first-child{text-align:left}.tb tr.tt td{font-weight:800;border-top:2px solid var(--gold);border-bottom:0;color:var(--gold)}.tb tr.rd td{color:#FF6B6B}
+#tm{background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:8px;padding:.7vh 1vw;font:600 clamp(11px,.85vw,15px) Montserrat,Arial,sans-serif;cursor:pointer;opacity:.75}#tm:hover,#tm:focus{opacity:1;background:var(--gold);color:var(--black)}
+#tmp{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:50}#tmp[hidden]{display:none}
+.tbox{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;padding:3vh 3vw;min-width:28vw;text-align:center}.tbox h2{margin:0 0 2.5vh;color:var(--gold);font-size:clamp(18px,1.8vw,32px)}
+.tgo,.tbox button{display:inline-block;background:var(--gold);color:var(--black);border:0;border-radius:8px;padding:1.3vh 1.6vw;font:700 clamp(13px,1.1vw,20px) Montserrat,Arial,sans-serif;text-decoration:none;cursor:pointer}
+.tbox .tbt button{background:#3a3a3a;color:#fff;margin:0 .4vw}.tcode{margin:3vh 0 2.5vh;color:var(--muted);font-size:clamp(12px,1vw,18px)}.tcode b{display:block;color:#fff;font-size:clamp(26px,2.6vw,48px);letter-spacing:.12em;margin-top:.8vh}
 footer{display:flex;align-items:center;justify-content:space-between;margin-top:1.5vh;color:var(--muted);font-size:clamp(10px,.8vw,14px)}
 .dots{display:flex;gap:8px}.dot{width:9px;height:9px;border-radius:50%;background:#555}.dot.active{background:var(--gold)}
 </style>
@@ -40,9 +45,10 @@ footer{display:flex;align-items:center;justify-content:space-between;margin-top:
 <body>
 <header>
   <div class="brand">TENTOS<span>CAP</span> <span style="color:#fff;font-weight:400">| OPERAÇÕES</span></div>
-  <div class="meta"><div id="clock">--:--:--</div><div id="updated"></div></div>
+  <div style="display:flex;align-items:center;gap:1.6vw"><button id="tm" type="button">Reunião Teams</button><div class="meta"><div id="clock">--:--:--</div><div id="updated"></div></div></div>
 </header>
 <main id="main"></main>
+<div id="tmp" hidden><div class="tbox"><h2>Reunião no Teams</h2><a class="tgo" href="https://teams.microsoft.com/meet/2882731434531119?p=a9aSGowXG4mOKa0hdY" target="_blank" rel="noopener">Entrar na reunião</a><div class="tcode">Código de acesso<b id="tcode">9RR3YT9b</b></div><div class="tbt"><button id="tcp" type="button">Copiar código</button><button id="tcl" type="button">Fechar</button></div></div></div>
 <footer><span>Dados atualizados diariamente<b id="wk" style="font-weight:400"></b></span><div class="dots" id="dots"></div><span id="slideLabel"></span></footer>
 <script>document.write('<script src="data.js?v='+Date.now()+'"><\/script>')</script>
 <script>
@@ -122,6 +128,12 @@ try{const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInli
  const go=()=>{const q=v.play();if(q&&q.catch)q.catch(()=>{})};
  v.addEventListener('playing',()=>{if(!wl)wk.textContent=' · modo vídeo ativo'});v.addEventListener('pause',()=>setTimeout(go,500));
  go();['click','keydown','touchstart'].forEach(e=>addEventListener(e,go));document.addEventListener('visibilitychange',go);setInterval(go,30000)}catch(e){}
+const tmp=document.getElementById('tmp');let tmT;
+const tmClose=()=>{tmp.hidden=true;clearTimeout(tmT)};
+document.getElementById('tm').addEventListener('click',()=>{tmp.hidden=false;clearTimeout(tmT);tmT=setTimeout(tmClose,60000)});
+document.getElementById('tcl').addEventListener('click',tmClose);tmp.addEventListener('click',e=>{if(e.target===tmp)tmClose()});
+document.getElementById('tcp').addEventListener('click',e=>{const b=e.target,c=document.getElementById('tcode').textContent;(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>b.textContent='Copiado!',()=>b.textContent='Selecione e copie o código');setTimeout(()=>b.textContent='Copiar código',2500)});
+addEventListener('keydown',e=>{if(e.key==='Escape')tmClose()});
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
 function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('pt-BR')}tick();setInterval(tick,1000);
 </script>
